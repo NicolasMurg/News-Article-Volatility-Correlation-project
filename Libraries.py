@@ -1,5 +1,6 @@
 #Requests Library
 import requests
+import numpy as np
 response = requests.get("http://api.github.com")
 response = requests.get("Link to the website")
 """
@@ -77,4 +78,32 @@ data = response.json()
 
 
 """
+
+# Numpy library
+
+a_Array = np.array([1,2,3]) # This is an array object it behaves similarly to a list except u can conduct math operations
+A_list = [1,2,3] #Normal python list
+"""
+If you were to conduct a operation on a_Array like
+a_Array * 2
+it would double all the values inside
+while,
+A_list * 2
+would produce a list with "A_list" iterated twice
+"""
+
+# there are also some array functions 
+np.mean(a_Array)
+np.std(a_Array)
+np.min(a_Array)
+np.max(a_Array)
+np.sum(a_Array)
+len(a_Array)
+np.sqrt(a_Array)
+np.log(a_Array)
+np.abs(a_Array)
+np.where(condition, If the condition Is true apply, Or Else apply From a_Array)
+np.corrcoef(a_Array)
+a_Array.shape
+#(3,) 3 values and a 1 dimensional array
 
