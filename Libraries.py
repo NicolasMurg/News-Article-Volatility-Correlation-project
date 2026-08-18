@@ -2,7 +2,7 @@
 import requests
 import numpy as np
 response = requests.get("http://api.github.com")
-response = requests.get("Link to the website")
+response = requests.get("{Link to the website}")
 """
 requests.get() asks the website within the parameters to send something to your laptop, and python will store it in
 the response variable. and it stores a "Response Object" it contains everything the server has sent
