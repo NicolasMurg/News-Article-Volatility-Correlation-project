@@ -15,9 +15,9 @@ API_KEY = os.getenv("ALPHAVANTAGE_API_KEY")
 print(API_KEY is None)
 Alpha_URL = "https://www.alphavantage.co/query"
 parameters = {'function': 'NEWS_SENTIMENT',
-              'tickers': 'GOOG'
-              ,'time_from':"20260101T0102"
-              ,'time_to':"20260201T0102"
+              'tickers': 'AAPL'
+              ,'time_from':"20260720T0102"
+              ,'time_to':"20260801T0102"
               ,'sort' : 'LATEST'
               ,'limit':1000
               ,'apikey': API_KEY}
