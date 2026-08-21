@@ -21,7 +21,6 @@ utc_now = eastern_now.astimezone(timezone.utc)
 print(eastern_now)
 print(utc_now)
 ALPHAVANTAGE_URL = "https://www.alphavantage.co/query"
-
 def testTechStocks():
     return["NVDA", "AAPL", "MSFT", "AMD", "AVGO"]
 def testFinanceStocks():
@@ -29,6 +28,20 @@ def testFinanceStocks():
 def amountOfDaysInMonths():
     return[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 NumOfDaysInMonths = amountOfDaysInMonths()
+def sixty_day_slicer(current_date,count):
+    #Will get the current date and slice it according to the count of the loop. Each loop will slice 10 days from the current date.
+    #This will also output the datetime object into a string that can be used in the API call to Alpha Vantage.
+    f_days_ago = ""
+    t_days_ago = ""
+    if count == 0:
+        f_days_ago = str(current_date - timedelta(days=59))
+        t_days_ago = str(current_date - timedelta(days=50))
+    else:
+        f_days_ago = str(current_date - timedelta(days=60-(count*10)))
+        t_days_ago = str(current_date - timedelta(days=50-(count*10)))
+    alpha_f_days_ago = f_days_ago[0:10].replace("-","")+"T1330"
+    alpha_t_days_ago = t_days_ago[0:10].replace("-","")+"T1330"
+
 def NewsArticleCleanerForStockI(stock=""):
     if stock == "":
         return "Please input a valid Stock TICKER"
@@ -36,8 +49,8 @@ def NewsArticleCleanerForStockI(stock=""):
         
         parameters = {'function': 'NEWS_SENTIMENT'
                     ,'tickers': stock
-                    ,'time_from': "20260808T0930"
-                    ,'time_to': "20260820T0930"
+                    ,'time_from': "20260701T0930"
+                    ,'time_to': "20260801T0930"
                     ,'sort': "LATEST"
                     ,'limit' : 1000}
 print((str(eastern_now)))
