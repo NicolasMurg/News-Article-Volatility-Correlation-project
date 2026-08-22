@@ -33,19 +33,22 @@ def sixty_day_slicer(current_date,count):
     t_days_ago = ""
     if count == 0:
         f_days_ago = str(current_date - timedelta(days=59))
-        t_days_ago = str(current_date - timedelta(days=50))
+        t_days_ago = str(current_date - timedelta(days=55))
     else:
-        f_days_ago = str(current_date - timedelta(days=60-(count*10)))
-        t_days_ago = str(current_date - timedelta(days=50-(count*10)))
+        f_days_ago = str(current_date - timedelta(days=60-(count*5)))
+        t_days_ago = str(current_date - timedelta(days=55-(count*5)))
     alpha_f_days_ago = f_days_ago[0:10].replace("-","")+"T1330"
     alpha_t_days_ago = t_days_ago[0:10].replace("-","")+"T2130"
     return alpha_f_days_ago,alpha_t_days_ago
 
 def NewsArticleCleanerForStockI(stock_i=""):
+    #Uses the slicer annd pieces the data together depending on the amount of slices together. This is because the API only allows for 1000 articles per call and we want to get as many articles as possible.
+    #add TEMPORARY num_articles_ob_per_slice to return the number of articles per slice so we can see how many articles we are getting per slice and if we are getting the max amount(1000) of articles per slice.
     news_article_object_slices = []
+    num_articles_ob_per_slice = []
     if stock_i == "":
         return "Please input a valid Stock TICKER"
-    for x in range(6):
+    for x in range(12):
         a_from,a_to = sixty_day_slicer(utc_now,x)
         parameters = {'function': 'NEWS_SENTIMENT'
                     ,'tickers': stock_i
@@ -59,10 +62,11 @@ def NewsArticleCleanerForStockI(stock_i=""):
         ALPHAVANTAGE_Response_dict = json.loads(ALPHAVANTAGE_Response_str)
         Stock_Articles_Current_Slice = ALPHAVANTAGE_Response_dict['feed']
         Num_Stock_Articles_Current_Slice = len(Stock_Articles_Current_Slice)
+        num_articles_ob_per_slice.append(Num_Stock_Articles_Current_Slice)
         for x in range(Num_Stock_Articles_Current_Slice):
             news_article_object_slices.append(ALPHAVANTAGE_Response_dict['feed'][x])
         time.sleep(1.1)
-    return news_article_object_slices
+    return news_article_object_slices, num_articles_ob_per_slice
 
 
 

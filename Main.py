@@ -15,8 +15,9 @@ from NewsArticleCleaner import *
 Tech_Stocks = ["NVDA", "AAPL", "MSFT", "AMD", "AVGO"]
 Finance_Stocks = ["JPM", "BAC", "GS", "MS", "C"]
 
-entire_stock_i_feed = NewsArticleCleanerForStockI("NVDA")
+entire_stock_i_feed, num_articles_per_slice = NewsArticleCleanerForStockI("NVDA")
 
 for x in range(len(entire_stock_i_feed)):
     print(entire_stock_i_feed[x]['time_published'])
 print(len(entire_stock_i_feed))
+print(num_articles_per_slice)
