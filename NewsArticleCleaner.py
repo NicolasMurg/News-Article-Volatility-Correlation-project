@@ -40,18 +40,30 @@ def sixty_day_slicer(current_date,count):
         f_days_ago = str(current_date - timedelta(days=60-(count*10)))
         t_days_ago = str(current_date - timedelta(days=50-(count*10)))
     alpha_f_days_ago = f_days_ago[0:10].replace("-","")+"T1330"
-    alpha_t_days_ago = t_days_ago[0:10].replace("-","")+"T1330"
+    alpha_t_days_ago = t_days_ago[0:10].replace("-","")+"T2130"
+    return alpha_f_days_ago,alpha_t_days_ago
 
 def NewsArticleCleanerForStockI(stock=""):
+    news_article_object_slices = []
     if stock == "":
         return "Please input a valid Stock TICKER"
     for x in range(6):
-        
+        a_from,a_to = sixty_day_slicer(utc_now,x)
         parameters = {'function': 'NEWS_SENTIMENT'
                     ,'tickers': stock
-                    ,'time_from': "20260701T0930"
-                    ,'time_to': "20260801T0930"
-                    ,'sort': "LATEST"
+                    ,'time_from': a_from
+                    ,'time_to': a_to
+                    ,'sort': "EARLIEST"
                     ,'limit' : 1000}
-print((str(eastern_now)))
-print((str(utc_now)))
+        ALPHAVANTAGE_Response = requests.get(ALPHAVANTAGE_URL,params=parameters)
+        ALPHAVANTAGE_Response_str = json.dumps(ALPHAVANTAGE_Response.json())
+        ALPHAVANTAGE_Response_dict = json.loads(ALPHAVANTAGE_Response_str)
+        Stock_Articles_Current_Slice = ALPHAVANTAGE_Response_dict['feed']
+        Num_Stock_Articles_Current_Slice = len(Stock_Articles_Current_Slice)
+        for x in range(Num_Stock_Articles_Current_Slice):
+            news_article_object_slices.append(ALPHAVANTAGE_Response_dict['feed'][x])
+    return news_article_object_slices
+
+
+
+        

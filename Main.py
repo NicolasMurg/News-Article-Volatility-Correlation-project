@@ -18,7 +18,7 @@ parameters = {'function': 'NEWS_SENTIMENT',
               'tickers': 'AAPL'
               ,'time_from':"20260720T0102"
               ,'time_to':"20260801T0102"
-              ,'sort' : 'LATEST'
+              ,'sort' : 'EARLIEST'
               ,'limit':1000
               ,'apikey': API_KEY}
 ALPHAVANTAGE_Response = requests.get(Alpha_URL,params = parameters)
