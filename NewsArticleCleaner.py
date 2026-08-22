@@ -7,7 +7,8 @@ import os
 from dotenv import load_dotenv
 import json
 import yfinance as yf
-from datetime import datetime, timedelta, time,timezone
+from datetime import datetime, timedelta,timezone
+import time
 from zoneinfo import ZoneInfo
 
 load_dotenv()
@@ -25,9 +26,6 @@ def testTechStocks():
     return["NVDA", "AAPL", "MSFT", "AMD", "AVGO"]
 def testFinanceStocks():
     return["JPM", "BAC", "GS", "MS", "C"]
-def amountOfDaysInMonths():
-    return[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-NumOfDaysInMonths = amountOfDaysInMonths()
 def sixty_day_slicer(current_date,count):
     #Will get the current date and slice it according to the count of the loop. Each loop will slice 10 days from the current date.
     #This will also output the datetime object into a string that can be used in the API call to Alpha Vantage.
@@ -43,18 +41,19 @@ def sixty_day_slicer(current_date,count):
     alpha_t_days_ago = t_days_ago[0:10].replace("-","")+"T2130"
     return alpha_f_days_ago,alpha_t_days_ago
 
-def NewsArticleCleanerForStockI(stock=""):
+def NewsArticleCleanerForStockI(stock_i=""):
     news_article_object_slices = []
-    if stock == "":
+    if stock_i == "":
         return "Please input a valid Stock TICKER"
     for x in range(6):
         a_from,a_to = sixty_day_slicer(utc_now,x)
         parameters = {'function': 'NEWS_SENTIMENT'
-                    ,'tickers': stock
+                    ,'tickers': stock_i
                     ,'time_from': a_from
                     ,'time_to': a_to
                     ,'sort': "EARLIEST"
-                    ,'limit' : 1000}
+                    ,'limit' : 1000
+                    ,'apikey': API_KEY}
         ALPHAVANTAGE_Response = requests.get(ALPHAVANTAGE_URL,params=parameters)
         ALPHAVANTAGE_Response_str = json.dumps(ALPHAVANTAGE_Response.json())
         ALPHAVANTAGE_Response_dict = json.loads(ALPHAVANTAGE_Response_str)
@@ -62,6 +61,7 @@ def NewsArticleCleanerForStockI(stock=""):
         Num_Stock_Articles_Current_Slice = len(Stock_Articles_Current_Slice)
         for x in range(Num_Stock_Articles_Current_Slice):
             news_article_object_slices.append(ALPHAVANTAGE_Response_dict['feed'][x])
+        time.sleep(1.1)
     return news_article_object_slices
 
 
