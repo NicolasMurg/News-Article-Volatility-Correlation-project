@@ -16,8 +16,7 @@ Tech_Stocks = ["NVDA", "AAPL", "MSFT", "AMD", "AVGO"]
 Finance_Stocks = ["JPM", "BAC", "GS", "MS", "C"]
 
 entire_stock_i_feed, num_articles_per_slice = NewsArticleCleanerForStockI("NVDA")
-
-for x in range(len(entire_stock_i_feed)):
-    print(entire_stock_i_feed[x]['time_published'])
+news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_Creator_Stock_i(entire_stock_i_feed,"NVDA")
 print(len(entire_stock_i_feed))
 print(num_articles_per_slice)
+print(num_articles_per_day)
