@@ -20,3 +20,4 @@ news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_
 print(len(entire_stock_i_feed))
 print(num_articles_per_slice)
 print(num_articles_per_day)
+print(news_article_df)

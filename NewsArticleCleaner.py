@@ -7,7 +7,7 @@ import os
 from dotenv import load_dotenv
 import json
 import yfinance as yf
-from datetime import datetime, timedelta,timezone
+from datetime import datetime, timedelta,timezone,time as datetime_time
 import time
 from zoneinfo import ZoneInfo
 
@@ -73,7 +73,7 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
     for y in range(55): #Loops through all 55 days and creates a dataframe with the news articles for each day for stock ticker i.
         news_article_feed_per_day = []  #Stores the articles that fall within the 9:30 am to 9:30 am window for each "day".
         target_date = eastern_now - timedelta(days=55) #brings it back to the first day we want to test in the feed
-        target_eastern_datetime = datetime.combine(target_date, time(9,30), tzinfo=EASTERN) #makes it 9:30 AM on the target date in Eastern Time
+        target_eastern_datetime = datetime.combine(target_date, datetime_time(9,30), tzinfo=EASTERN) #makes it 9:30 AM on the target date in Eastern Time
         target_utc_datetime_from = target_eastern_datetime.astimezone(timezone.utc) +timedelta(days=(1*y))#Converts the target Eastern datetime to UTC
         target_utc_datetime_to = target_utc_datetime_from + timedelta(days=1+1*y) #Adds one day to the target UTC datetime to get the end of the day
         if target_date.weekday() >= 4:                                            #includes the logic involving the weekend articles.
@@ -113,7 +113,7 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
                 df = df.concat([df,new_row], ignore_index=True)
             for x in range(len(news_article_feed)): 
                 a_time_pub_str = news_article_feed[x]['time_published']
-                article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[5:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[10:12]),int(a_time_pub_str[13:14]),int(a_time_pub_str[15:]),tzinfo=timezone.utc)
+                article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[5:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[9:11]),int(a_time_pub_str[12:13]),int(a_time_pub_str[14]),tzinfo=timezone.utc)
                 if target_utc_datetime_from <= article_datetime_obj < target_utc_datetime_to:
                     news_article_feed_per_day.append(news_article_feed[x])
             news_articles_each_day.append(news_article_feed_per_day)
@@ -127,5 +127,5 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
                 'ticker': [ticker],
                 'window_hours': [24],
                 'num_articles': [len(news_article_feed_per_day)],})
-            df = df.concat([df,new_row], ignore_index=True)
+            df = pd.concat([df, new_row], ignore_index=True)
     return df, news_articles_each_day, num_articles_per_day
