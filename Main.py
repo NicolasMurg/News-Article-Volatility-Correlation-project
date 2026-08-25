@@ -20,4 +20,5 @@ news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_
 print(len(entire_stock_i_feed))
 print(num_articles_per_slice)
 print(num_articles_per_day)
+news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
 print(news_article_df)
