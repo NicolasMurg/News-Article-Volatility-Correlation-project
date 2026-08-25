@@ -23,7 +23,7 @@ print(eastern_now)
 print(utc_now)
 ALPHAVANTAGE_URL = "https://www.alphavantage.co/query"
 def sixty_day_slicer(current_date,count):
-    #Will get the current date and slice it according to the count of the loop. Each loop will slice 10 days from the current date.
+    #Will get the current date and slice it according to the count of the loop. Each loop will slice 5 days from the current date.
     #This will also output the datetime object into a string that can be used in the API call to Alpha Vantage.
     f_days_ago = ""
     t_days_ago = ""
@@ -31,10 +31,10 @@ def sixty_day_slicer(current_date,count):
         f_days_ago = str(current_date - timedelta(days=59))
         t_days_ago = str(current_date - timedelta(days=55))
     else:
-        f_days_ago = str(current_date - timedelta(days=60-(count*5)))
+        f_days_ago = str(current_date - timedelta(days=59-(count*5)))
         t_days_ago = str(current_date - timedelta(days=55-(count*5)))
-    alpha_f_days_ago = f_days_ago[0:10].replace("-","")+"T1330"
-    alpha_t_days_ago = t_days_ago[0:10].replace("-","")+"T2000"
+    alpha_f_days_ago = f_days_ago[0:10].replace("-","")+"T0000"
+    alpha_t_days_ago = t_days_ago[0:10].replace("-","")+"T2359"
     return alpha_f_days_ago,alpha_t_days_ago
 
 def NewsArticleCleanerForStockI(stock_i=""):
@@ -75,45 +75,54 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
         target_date = eastern_now - timedelta(days=55) #brings it back to the first day we want to test in the feed
         target_eastern_datetime = datetime.combine(target_date, datetime_time(9,30), tzinfo=EASTERN) #makes it 9:30 AM on the target date in Eastern Time
         target_utc_datetime_from = target_eastern_datetime.astimezone(timezone.utc) +timedelta(days=(1*y))#Converts the target Eastern datetime to UTC
-        target_utc_datetime_to = target_utc_datetime_from + timedelta(days=1+1*y) #Adds one day to the target UTC datetime to get the end of the day
-        if target_date.weekday() >= 4:                                            #includes the logic involving the weekend articles.
+        target_utc_datetime_to = target_utc_datetime_from + timedelta(days=1) #Adds one day to the target UTC datetime to get the end of the day
+        if target_utc_datetime_from.weekday() >= 4:                                            #includes the logic involving the weekend articles.
             for x in range(len(news_article_feed)):                               #loops through the entire news article feed from stock i and check to see if it falls within the time range of the weekend articles. If it does, it will append it to the weekend_articles_feed list.
                 a_time_pub_str = news_article_feed[x]['time_published']
-                article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[5:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[10:12]),int(a_time_pub_str[13:14]),int(a_time_pub_str[15:]),tzinfo=timezone.utc)
+                article_datetime_obj = datetime(2000,1,1,1,1,1)
+                if a_time_pub_str[4:5] == "1":
+                    article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[4:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[9:11]),int(a_time_pub_str[11:13]),int(a_time_pub_str[13:15]),tzinfo=timezone.utc)
+                else:
+                    article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[5:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[9:11]),int(a_time_pub_str[11:13]),int(a_time_pub_str[13:15]),tzinfo=timezone.utc)
                 if target_utc_datetime_from <= article_datetime_obj < target_utc_datetime_to:
                     weekend_articles_feed.append(news_article_feed[x])
             if y == 54: #fail safe for the last day in the loop if it's a weekend day. That way we don't lose the weekend articles that are collected in the weekend_articles_feed list, but dont make it to the else portion of the loop because the loop ends before it can be added to the news_articles_each_day list.
                 news_articles_each_day.append(weekend_articles_feed)
                 num_articles_per_day.append(len(weekend_articles_feed))
                 new_row = pd.DataFrame({
-                    'day_num': [y+1],
-                    'day_of_week': [target_utc_datetime_from.strftime('%A')],
-                    'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)],
+                    'day_num': [y+1-target_utc_datetime_from.weekday()+4],
+                    'day_of_week': ['Friday'],
+                    'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=target_utc_datetime_from.astimezone(EASTERN).weekday()-4)],
                     'end_day_eastern': [target_utc_datetime_to.astimezone(EASTERN)],
-                    'news_article_object': [news_article_feed_per_day],
+                    'news_article_object': [weekend_articles_feed],
                     'ticker': [ticker],
-                    'window_hours': [24],
-                    'num_articles': [len(news_article_feed_per_day)],})
-                df = df.concat([df,new_row], ignore_index=True)
+                    'window_hours': [24*((target_utc_datetime_from.weekday())-3)],
+                    'num_articles': [len(weekend_articles_feed)],})
+                df = pd.concat([df,new_row], ignore_index=True)
                 weekend_articles_feed = []
         else: #closes weekend articles and handles weekday article logic.
             if len(weekend_articles_feed) > 0: #if this is greater than 0, that means we have articles from the weekend that need to be added to the news_articles_each_day list and the num_articles_per_day list. This is because the else statement is for the weekdays and if we have articles from the weekend, we need to add them to the lists before we add the weekday articles.
-                news_articles_each_day.append(weekend_articles_feed)
-                num_articles_per_day.append(len(weekend_articles_feed))
-                weekend_articles_feed = []
+                weekend_articles = weekend_articles_feed.copy()
+                news_articles_each_day.append(weekend_articles)
+                num_articles_per_day.append(len(weekend_articles))
                 new_row = pd.DataFrame({
-                    'day_num': [y+1],
-                    'day_of_week': [target_utc_datetime_from.strftime('%A')],
-                    'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)],
-                    'end_day_eastern': [target_utc_datetime_to.astimezone(EASTERN)],
-                    'news_article_object': [news_article_feed_per_day],
+                    'day_num': [y-2],
+                    'day_of_week': ['Friday'],
+                    'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=3)],
+                    'end_day_eastern': [target_utc_datetime_to.astimezone(EASTERN)-timedelta(days=1)],
+                    'news_article_object': [weekend_articles],
                     'ticker': [ticker],
-                    'window_hours': [24],
-                    'num_articles': [len(news_article_feed_per_day)],})
-                df = df.concat([df,new_row], ignore_index=True)
+                    'window_hours': [72],
+                    'num_articles': [len(weekend_articles_feed)],})
+                df = pd.concat([df,new_row], ignore_index=True)
+                weekend_articles_feed = []
             for x in range(len(news_article_feed)): 
                 a_time_pub_str = news_article_feed[x]['time_published']
-                article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[5:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[9:11]),int(a_time_pub_str[12:13]),int(a_time_pub_str[14]),tzinfo=timezone.utc)
+                article_datetime_obj = datetime(2000,1,1,1,1,1)
+                if a_time_pub_str[4:5] == "1":
+                    article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[4:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[9:11]),int(a_time_pub_str[11:13]),int(a_time_pub_str[13:15]),tzinfo=timezone.utc)
+                else:
+                    article_datetime_obj = datetime(int(a_time_pub_str[0:4]), int(a_time_pub_str[5:6]),int(a_time_pub_str[6:8]),int(a_time_pub_str[9:11]),int(a_time_pub_str[11:13]),int(a_time_pub_str[13:15]),tzinfo=timezone.utc)
                 if target_utc_datetime_from <= article_datetime_obj < target_utc_datetime_to:
                     news_article_feed_per_day.append(news_article_feed[x])
             news_articles_each_day.append(news_article_feed_per_day)
