@@ -70,6 +70,7 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
     weekend_articles_feed = []      #Stores the articles that fall on 9:30 am friday to 9:30 am monday. The stock market is closed on weekends so we will group these articles together and treat them as one day.
     columns = ['day_num', 'day_of_week', 'start_day_eastern', 'end_day_eastern', 'news_article_object', 'ticker', 'window_hours', 'num_articles', 'num_articles_perhour']
     df = pd.DataFrame(columns=columns)     #Dataframe that stores the news articles for each day and each column is a different piece of information to identify the day, articles, within, and quantities that will be measured for each day.
+    num_of_weekend_days = 0
     for y in range(55): #Loops through all 55 days and creates a dataframe with the news articles for each day for stock ticker i.
         news_article_feed_per_day = []  #Stores the articles that fall within the 9:30 am to 9:30 am window for each "day".
         target_date = eastern_now - timedelta(days=55) #brings it back to the first day we want to test in the feed
@@ -77,6 +78,7 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
         target_utc_datetime_from = target_eastern_datetime.astimezone(timezone.utc) +timedelta(days=(1*y))#Converts the target Eastern datetime to UTC
         target_utc_datetime_to = target_utc_datetime_from + timedelta(days=1) #Adds one day to the target UTC datetime to get the end of the day
         if target_utc_datetime_from.weekday() >= 4:                                            #includes the logic involving the weekend articles.
+            num_of_weekend_days+=1
             for x in range(len(news_article_feed)):                               #loops through the entire news article feed from stock i and check to see if it falls within the time range of the weekend articles. If it does, it will append it to the weekend_articles_feed list.
                 a_time_pub_str = news_article_feed[x]['time_published']
                 article_datetime_obj = datetime(2000,1,1,1,1,1)
@@ -100,22 +102,24 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
                     'num_articles': [len(weekend_articles_feed)],})
                 df = pd.concat([df,new_row], ignore_index=True)
                 weekend_articles_feed = []
+                num_of_weekend_days=0
         else: #closes weekend articles and handles weekday article logic.
             if len(weekend_articles_feed) > 0: #if this is greater than 0, that means we have articles from the weekend that need to be added to the news_articles_each_day list and the num_articles_per_day list. This is because the else statement is for the weekdays and if we have articles from the weekend, we need to add them to the lists before we add the weekday articles.
                 weekend_articles = weekend_articles_feed.copy()
                 news_articles_each_day.append(weekend_articles)
                 num_articles_per_day.append(len(weekend_articles))
                 new_row = pd.DataFrame({
-                    'day_num': [y-2],
+                    'day_num': [y+1-num_of_weekend_days],
                     'day_of_week': ['Friday'],
                     'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=3)],
                     'end_day_eastern': [target_utc_datetime_to.astimezone(EASTERN)-timedelta(days=1)],
                     'news_article_object': [weekend_articles],
                     'ticker': [ticker],
-                    'window_hours': [72],
+                    'window_hours': [num_of_weekend_days*24],
                     'num_articles': [len(weekend_articles_feed)],})
                 df = pd.concat([df,new_row], ignore_index=True)
                 weekend_articles_feed = []
+                num_of_weekend_days=0
             for x in range(len(news_article_feed)): 
                 a_time_pub_str = news_article_feed[x]['time_published']
                 article_datetime_obj = datetime(2000,1,1,1,1,1)

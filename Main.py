@@ -23,4 +23,4 @@ print(num_articles_per_slice)
 print(num_articles_per_day)
 news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
 print(news_article_df)
-wow = volatility_calculator(yf.ticker("NVDA"), len(news_article_df))
+print(volatility_calculator_tester(yf.ticker("aapl")))
