@@ -21,4 +21,4 @@ def volatility_calculator(stock_i_ticker, days): #parameter is a ticker object f
     data = stock_i_ticker.history(period=f"{days}d", interval = "5m")
     data.index = data.index.tz_convert("UTC")
     df = pd.DataFrame(data)
-        
+    

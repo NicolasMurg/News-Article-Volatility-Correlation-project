@@ -15,12 +15,19 @@ from yfinancePipeline import *
 
 Tech_Stocks = ["NVDA", "AAPL", "MSFT", "AMD", "AVGO"]
 Finance_Stocks = ["JPM", "BAC", "GS", "MS", "C"]
-
-entire_stock_i_feed, num_articles_per_slice = NewsArticleCleanerForStockI("NVDA")
-news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_Creator_Stock_i(entire_stock_i_feed,"NVDA")
-print(len(entire_stock_i_feed))
-print(num_articles_per_slice)
-print(num_articles_per_day)
-news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
-print(news_article_df)
-print(volatility_calculator_tester(yf.ticker("aapl")))
+for i in range(len(Tech_Stocks)):
+    entire_stock_i_feed, num_articles_per_slice = NewsArticleCleanerForStockI(Tech_Stocks[i])
+    news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_Creator_Stock_i(entire_stock_i_feed,Tech_Stocks[i])
+    print(len(entire_stock_i_feed))
+    print(num_articles_per_slice)
+    print(num_articles_per_day)
+    news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
+    print(news_article_df)
+for i in range(len(Finance_Stocks)):
+    entire_stock_i_feed, num_articles_per_slice = NewsArticleCleanerForStockI(Finance_Stocks[i])
+    news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_Creator_Stock_i(entire_stock_i_feed,Finance_Stocks[i])
+    print(len(entire_stock_i_feed))
+    print(num_articles_per_slice)
+    print(num_articles_per_day)
+    news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
+    print(news_article_df)

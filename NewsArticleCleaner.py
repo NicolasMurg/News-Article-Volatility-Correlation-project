@@ -22,6 +22,7 @@ utc_now = eastern_now.astimezone(timezone.utc)
 print(eastern_now)
 print(utc_now)
 ALPHAVANTAGE_URL = "https://www.alphavantage.co/query"
+WHITELIST = {"Yahoo Finance", "Investing.com", "Kalkine Media", "24/7 Wall St.", "Yahoo Finance Singapore","TipRanks", "MarketWatch", "SiliconANGLE", "Inc.com", "The Business Journals"}
 def sixty_day_slicer(current_date,count):
     #Will get the current date and slice it according to the count of the loop. Each loop will slice 5 days from the current date.
     #This will also output the datetime object into a string that can be used in the API call to Alpha Vantage.
@@ -60,7 +61,8 @@ def NewsArticleCleanerForStockI(stock_i=""):
         Num_Stock_Articles_Current_Slice = len(Stock_Articles_Current_Slice)
         num_articles_ob_per_slice.append(Num_Stock_Articles_Current_Slice)
         for x in range(Num_Stock_Articles_Current_Slice):
-            news_article_object_slices.append(ALPHAVANTAGE_Response_dict['feed'][x])
+            if ALPHAVANTAGE_Response_dict['feed'][x]["source"] in WHITELIST:
+                news_article_object_slices.append(ALPHAVANTAGE_Response_dict['feed'][x])
         time.sleep(1.1)
     return news_article_object_slices, num_articles_ob_per_slice
 
@@ -104,7 +106,7 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
                 weekend_articles_feed = []
                 num_of_weekend_days=0
         else: #closes weekend articles and handles weekday article logic.
-            if len(weekend_articles_feed) > 0: #if this is greater than 0, that means we have articles from the weekend that need to be added to the news_articles_each_day list and the num_articles_per_day list. This is because the else statement is for the weekdays and if we have articles from the weekend, we need to add them to the lists before we add the weekday articles.
+            if num_of_weekend_days > 0: #if this is greater than 0, that means we have articles from the weekend that need to be added to the news_articles_each_day list and the num_articles_per_day list. This is because the else statement is for the weekdays and if we have articles from the weekend, we need to add them to the lists before we add the weekday articles.
                 weekend_articles = weekend_articles_feed.copy()
                 news_articles_each_day.append(weekend_articles)
                 num_articles_per_day.append(len(weekend_articles))
