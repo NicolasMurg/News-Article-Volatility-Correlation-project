@@ -10,11 +10,14 @@ import yfinance as yf
 from datetime import datetime, timedelta
 from NewsArticleCleaner import *
 from yfinancePipeline import *
+from statistical_analysis import *
 #Make sure your env file is named ".env"
 
 
 Tech_Stocks = ["NVDA", "AAPL", "MSFT", "AMD", "AVGO"]
 Finance_Stocks = ["JPM", "BAC", "GS", "MS", "C"]
+Tech_Stocks_dfs = {}
+Finance_Stocks_dfs = {}
 for i in range(len(Tech_Stocks)):
     entire_stock_i_feed, num_articles_per_slice = NewsArticleCleanerForStockI(Tech_Stocks[i])
     news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_Creator_Stock_i(entire_stock_i_feed,Tech_Stocks[i])
@@ -23,6 +26,7 @@ for i in range(len(Tech_Stocks)):
     print(num_articles_per_day)
     news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
     print(news_article_df)
+    Tech_Stocks_dfs[Tech_Stocks[i]]=news_article_df
 for i in range(len(Finance_Stocks)):
     entire_stock_i_feed, num_articles_per_slice = NewsArticleCleanerForStockI(Finance_Stocks[i])
     news_article_df, news_articles_each_day, num_articles_per_day = News_Article_df_Creator_Stock_i(entire_stock_i_feed,Finance_Stocks[i])
@@ -31,3 +35,4 @@ for i in range(len(Finance_Stocks)):
     print(num_articles_per_day)
     news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
     print(news_article_df)
+    Finance_Stocks_dfs[Finance_Stocks[i]]=news_article_df
