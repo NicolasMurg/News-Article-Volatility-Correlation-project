@@ -36,3 +36,4 @@ for i in range(len(Finance_Stocks)):
     news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
     print(news_article_df)
     Finance_Stocks_dfs[Finance_Stocks[i]]=news_article_df
+displayPlotInfo(len(Tech_Stocks_dfs),'day_num','num_articles_perhour',Tech_Stocks_dfs)
