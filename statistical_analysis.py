@@ -10,7 +10,7 @@ def displayPlotInfo(num_plots,x_column,y_column,dfs):
         axes = ax.flatten()
     for i, stock in enumerate(dfs):
         current_ax =axes[i]
-        current_ax.plot(dfs[stock][x_column],dfs[stock][y_column],marker='o',color='crimson')
+        current_ax.scatter(dfs[stock][x_column],dfs[stock][y_column],s=40,color='blue')
         current_ax.set_title(stock,fontsize=10)
         current_ax.grid(True,linestyle="--",alpha=0.5)
     for index in range(num_plots, len(axes)):
