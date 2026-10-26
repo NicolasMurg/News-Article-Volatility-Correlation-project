@@ -35,5 +35,6 @@ for i in range(len(Finance_Stocks)):
     print(num_articles_per_day)
     news_article_df['num_articles_perhour'] = news_article_df['num_articles'] / news_article_df['window_hours']
     print(news_article_df)
-    Finance_Stocks_dfs[Finance_Stocks[i]]=news_article_df
-displayPlotInfo(len(Tech_Stocks_dfs),'day_num','num_articles_perhour',Tech_Stocks_dfs)
+    stock_volatilities = volatility_calculator(Finance_Stocks[i])
+    Finance_Stocks_dfs[Finance_Stocks[i]]=pd.concat([news_article_df.iloc[:len(stock_volatilities)],stock_volatilities])
+displayPlotInfo(len(Tech_Stocks_dfs),'num_articles_perhour','volatility',Tech_Stocks_dfs)

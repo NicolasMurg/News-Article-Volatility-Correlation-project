@@ -23,6 +23,12 @@ print(eastern_now)
 print(utc_now)
 ALPHAVANTAGE_URL = "https://www.alphavantage.co/query"
 WHITELIST = {"Yahoo Finance", "Investing.com", "Kalkine Media", "24/7 Wall St.", "Yahoo Finance Singapore","TipRanks", "MarketWatch", "SiliconANGLE", "Inc.com", "The Business Journals"}
+NYSE_HOLIDAYS = {"2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25",
+                 "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"}
+def is_trading_day(d): #d is a date. The stock market is open Monday-Friday, except NYSE holidays.
+    if d.year > 2027:
+        raise ValueError(f"NYSE_HOLIDAYS has no dates for {d.year} yet, add them")
+    return d.weekday() < 5 and d.isoformat() not in NYSE_HOLIDAYS
 def sixty_day_slicer(current_date,count):
     #Will get the current date and slice it according to the count of the loop. Each loop will slice 5 days from the current date.
     #This will also output the datetime object into a string that can be used in the API call to Alpha Vantage.
@@ -76,10 +82,27 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
     for y in range(55): #Loops through all 55 days and creates a dataframe with the news articles for each day for stock ticker i.
         news_article_feed_per_day = []  #Stores the articles that fall within the 9:30 am to 9:30 am window for each "day".
         target_date = eastern_now - timedelta(days=55) #brings it back to the first day we want to test in the feed
-        target_eastern_datetime = datetime.combine(target_date, datetime_time(9,30), tzinfo=EASTERN) #makes it 9:30 AM on the target date in Eastern Time
-        target_utc_datetime_from = target_eastern_datetime.astimezone(timezone.utc) +timedelta(days=(1*y))#Converts the target Eastern datetime to UTC
-        target_utc_datetime_to = target_utc_datetime_from + timedelta(days=1) #Adds one day to the target UTC datetime to get the end of the day
-        if target_utc_datetime_from.weekday() >= 4:                                            #includes the logic involving the weekend articles.
+        target_eastern_datetime = datetime.combine(target_date + timedelta(days=y), datetime_time(9,30), tzinfo=EASTERN) #makes it 9:30 AM Eastern on day y. Built in Eastern time so it stays 9:30 AM when daylight saving time changes.
+        target_utc_datetime_from = target_eastern_datetime.astimezone(timezone.utc) #Converts the target Eastern datetime to UTC
+        target_utc_datetime_to = datetime.combine(target_date + timedelta(days=y+1), datetime_time(9,30), tzinfo=EASTERN).astimezone(timezone.utc) #9:30 AM Eastern the next day, in UTC
+        day = target_utc_datetime_from.astimezone(EASTERN).date() #the calendar date (Eastern) this window starts on
+        if is_trading_day(day) and num_of_weekend_days > 0: #a trading day's 9:30 am open ends the weekend/holiday window before it, so that window gets added as its own row first.
+            weekend_articles = weekend_articles_feed.copy()
+            news_articles_each_day.append(weekend_articles)
+            num_articles_per_day.append(len(weekend_articles))
+            new_row = pd.DataFrame({
+                'day_num': [y+1-num_of_weekend_days],
+                'day_of_week': [(target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=num_of_weekend_days)).strftime('%A')],
+                'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=num_of_weekend_days)],
+                'end_day_eastern': [target_utc_datetime_to.astimezone(EASTERN)-timedelta(days=1)],
+                'news_article_object': [weekend_articles],
+                'ticker': [ticker],
+                'window_hours': [num_of_weekend_days*24],
+                'num_articles': [len(weekend_articles_feed)],})
+            df = pd.concat([df,new_row], ignore_index=True)
+            weekend_articles_feed = []
+            num_of_weekend_days=0
+        if not is_trading_day(day) or not is_trading_day(day + timedelta(days=1)):  #weekend/holiday logic: the market is closed today or tomorrow, so this day's articles join one window that runs until the next trading day's 9:30 am open.
             num_of_weekend_days+=1
             for x in range(len(news_article_feed)):                               #loops through the entire news article feed from stock i and check to see if it falls within the time range of the weekend articles. If it does, it will append it to the weekend_articles_feed list.
                 a_time_pub_str = news_article_feed[x]['time_published']
@@ -94,35 +117,19 @@ def News_Article_df_Creator_Stock_i(news_article_feed,ticker):
                 news_articles_each_day.append(weekend_articles_feed)
                 num_articles_per_day.append(len(weekend_articles_feed))
                 new_row = pd.DataFrame({
-                    'day_num': [y+1-target_utc_datetime_from.weekday()+4],
-                    'day_of_week': ['Friday'],
-                    'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=target_utc_datetime_from.astimezone(EASTERN).weekday()-4)],
+                    'day_num': [y+2-num_of_weekend_days],
+                    'day_of_week': [(target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=num_of_weekend_days-1)).strftime('%A')],
+                    'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=num_of_weekend_days-1)],
                     'end_day_eastern': [target_utc_datetime_to.astimezone(EASTERN)],
                     'news_article_object': [weekend_articles_feed],
-                    'ticker': [ticker],
-                    'window_hours': [24*((target_utc_datetime_from.weekday())-3)],
-                    'num_articles': [len(weekend_articles_feed)],})
-                df = pd.concat([df,new_row], ignore_index=True)
-                weekend_articles_feed = []
-                num_of_weekend_days=0
-        else: #closes weekend articles and handles weekday article logic.
-            if num_of_weekend_days > 0: #if this is greater than 0, that means we have articles from the weekend that need to be added to the news_articles_each_day list and the num_articles_per_day list. This is because the else statement is for the weekdays and if we have articles from the weekend, we need to add them to the lists before we add the weekday articles.
-                weekend_articles = weekend_articles_feed.copy()
-                news_articles_each_day.append(weekend_articles)
-                num_articles_per_day.append(len(weekend_articles))
-                new_row = pd.DataFrame({
-                    'day_num': [y+1-num_of_weekend_days],
-                    'day_of_week': ['Friday'],
-                    'start_day_eastern': [target_utc_datetime_from.astimezone(EASTERN)-timedelta(days=3)],
-                    'end_day_eastern': [target_utc_datetime_to.astimezone(EASTERN)-timedelta(days=1)],
-                    'news_article_object': [weekend_articles],
                     'ticker': [ticker],
                     'window_hours': [num_of_weekend_days*24],
                     'num_articles': [len(weekend_articles_feed)],})
                 df = pd.concat([df,new_row], ignore_index=True)
                 weekend_articles_feed = []
                 num_of_weekend_days=0
-            for x in range(len(news_article_feed)): 
+        else: #closes weekend articles and handles weekday article logic.
+            for x in range(len(news_article_feed)):
                 a_time_pub_str = news_article_feed[x]['time_published']
                 article_datetime_obj = datetime(2000,1,1,1,1,1)
                 if a_time_pub_str[4:5] == "1":
