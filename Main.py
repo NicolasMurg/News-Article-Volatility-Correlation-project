@@ -7,6 +7,7 @@ import os
 from dotenv import load_dotenv
 import json
 import yfinance as yf
+from math import *
 from datetime import datetime, timedelta
 from NewsArticleCleaner import *
 from yfinancePipeline import *

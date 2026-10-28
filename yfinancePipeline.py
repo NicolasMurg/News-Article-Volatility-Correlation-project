@@ -21,7 +21,9 @@ def volatility_calculator(stock):
         target_day = date.today()-timedelta(days=i)
         if target_day in trading_days:
             day = data.loc[str(target_day)] #only the 5 minute candles from target_day
-            day_returns = day['Close']/day['Close'].shift(1)-1 #returns calculated inside the day so the first row is NaN instead of the overnight gap
+            day_returns = day['Open']/day['Open'].shift(1)-1 #open-to-open returns, 9:30 open -> 3:55 open. The first row is NaN instead of the overnight gap
+            last_5 = day['Close'].iloc[-1]/day['Open'].iloc[-1]-1 #the last 5 minutes, 3:55 open -> 4:00 close
+            day_returns = pd.concat([day_returns, pd.Series([last_5])]) #add it to the returns so all 78 five-minute moves are counted
             current_volatility = sqrt(78)*sqrt((((day_returns-day_returns.mean())**2).sum()/(len(day_returns)-2)))
             rows_of_volatility.append({'date': target_day, 'volatility': current_volatility})
     volatility_df = pd.DataFrame(rows_of_volatility)
